@@ -40,7 +40,7 @@ test("display names are unique — the selector would show two identical rows", 
 
 test("current Gemini generations from the provider catalog are present", () => {
   const ids = new Set(FALLBACK_MODELS.map((m) => m.id));
-  for (const id of ["gemini-4-argon", "gemini-3.8-flash", "gemini-3.1-flash-lite"]) {
+  for (const id of ["gemini-4-carbon", "gemini-4-argon", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.1-flash-lite"]) {
     assert.ok(ids.has(id), `missing current model ${id}`);
   }
 });
@@ -48,7 +48,7 @@ test("current Gemini generations from the provider catalog are present", () => {
 test("the flagship Gemini entry sorts into Featured so it is visible on open", () => {
   const featured = FALLBACK_MODELS.filter((m) => m.category === "Featured");
   assert.ok(featured.length > 0, "Featured must never be empty or the panel opens on a blank list");
-  assert.equal(featured[0].id, "gemini-4-argon", "the newest flagship leads the Featured tab");
+  assert.equal(featured[0].id, "gemini-4-carbon", "the newest flagship leads the Featured tab");
 });
 
 test("Google models keep the 800K window, non-Google keep an explicit one", () => {

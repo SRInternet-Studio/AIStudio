@@ -100,6 +100,7 @@ node --import ./tests/register.mjs --test tests/context-window.test.ts
 | `gemini-contents-guard.test.ts` | Gemini 请求内容校验 |
 | `gemini-media-routing.test.ts` | 媒体附件路由策略 |
 | `gemini-part-classification.test.ts` | Gemini 响应分片分类（思考 / 回复） |
+| `gemini-refusal.test.ts` | Gemini 内容拦截信号识别 |
 | `gemini-thinking-config.test.ts` | Thinking 配置版本适配 |
 | `grounding-footnotes.test.ts` | Grounding 引用解析 |
 | `grounding-anchor-uniqueness.test.ts` | 引用锚点跨消息唯一性 |

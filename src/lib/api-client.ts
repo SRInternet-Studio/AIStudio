@@ -680,6 +680,36 @@ function isThinkingPart(part: any): boolean {
 }
 
 /**
+ * Detect a model refusal in a Gemini generateContent payload.
+ * Returns a readable reason, or null for a normal reply.
+ */
+export function detectGeminiRefusal(data: any): string | null {
+  if (!data || typeof data !== "object") return null;
+
+  const blockReason = data.promptFeedback?.blockReason;
+  if (blockReason) {
+    const message = data.promptFeedback?.blockReasonMessage;
+    return message
+      ? `模型拒绝了该请求：${blockReason}（${message}）`
+      : `模型拒绝了该请求：${blockReason}`;
+  }
+
+  const candidates = Array.isArray(data.candidates) ? data.candidates : [];
+  for (const candidate of candidates) {
+    const reason = candidate?.finishReason;
+    if (reason === "SAFETY" || reason === "RECITATION" || reason === "PROHIBITED_CONTENT" || reason === "OTHER") {
+      // The finish reason alone is not enough: with text emitted it is a normal truncation.
+      const emitted = (candidate?.content?.parts || []).some(
+        (p: any) => typeof p?.text === "string" && p.text.length > 0
+      );
+      if (!emitted) return `模型拒绝了该请求：${reason}`;
+    }
+  }
+
+  return null;
+}
+
+/**
  * Route one Gemini response part to stream deltas.
  *
  * Single source of truth shared by the non-streaming parser and the SSE
@@ -1105,6 +1135,8 @@ export async function sendChatRequest(
     const text = parseOpenAIResponse(data as OpenAIResponse);
     return { text, thinking: "", toolResults: [] };
   } else {
+    const refusal = detectGeminiRefusal(data);
+    if (refusal) throw new Error(refusal);
     // Parse Gemini generateContent response
     return parseGeminiGenerateContentResponse(data);
   }
@@ -1164,56 +1196,64 @@ async function readGeminiSSEStream(
         return;
       }
 
+      // A refusal arrives as HTTP 200; it must throw to reach the error flow.
+      // Detection sits outside the try/catch below, whose catch would swallow
+      // it as malformed JSON.
+      let data: any;
       try {
-        const data = JSON.parse(jsonStr);
-        console.log("[api-client] Gemini stream chunk:", JSON.stringify(data).slice(0, 200));
-        // Parse generateContent streaming response
-        const candidates = data.candidates || [];
-        for (const candidate of candidates) {
-          // Grounding citations arrive on the candidate (typically in the
-          // final chunk) — surface them as their own delta type.
-          if (hasGrounding(candidate.groundingMetadata)) {
-            emit({ type: "grounding", grounding: candidate.groundingMetadata as GroundingMetadata });
-          }
-          const content = candidate.content;
-          if (content?.parts) {
-            for (const part of content.parts) {
-              for (const delta of geminiPartDeltas(part)) {
-                if (delta.type === "thinking") {
-                  console.log("[api-client] Received thinking chunk:", (delta.text || "").slice(0, 100));
-                }
-                emit(delta);
-                if (stopRequested) break;
-              }
-              if (stopRequested) break;
-            }
-          }
-          if (stopRequested) break;
-        }
-        if (stopRequested) break;
-
-        // Check for usage metadata (usually in the last chunk)
-        if (data.usageMetadata) {
-          emit({
-            type: "usage",
-            usage: {
-              total_input_tokens: data.usageMetadata.promptTokenCount || 0,
-              total_output_tokens: data.usageMetadata.candidatesTokenCount || 0,
-              total_thought_tokens: data.usageMetadata.thoughtsTokenCount || 0,
-              total_tokens: data.usageMetadata.totalTokenCount || 0,
-              total_tool_use_tokens: 0,
-              total_cached_tokens: data.usageMetadata.cachedContentTokenCount || 0,
-            },
-          });
-        }
-
-        // Check if this is the last chunk (finishReason present)
-        if (candidates.length > 0 && candidates[0].finishReason) {
-          emit({ type: "done" });
-          return;
-        }
+        data = JSON.parse(jsonStr);
       } catch {
         // Skip malformed JSON
+        continue;
+      }
+      const refusal = detectGeminiRefusal(data);
+      if (refusal) throw new Error(refusal);
+
+      console.log("[api-client] Gemini stream chunk:", JSON.stringify(data).slice(0, 200));
+      // Parse generateContent streaming response
+      const candidates = data.candidates || [];
+      for (const candidate of candidates) {
+        // Grounding citations arrive on the candidate (typically in the
+        // final chunk) — surface them as their own delta type.
+        if (hasGrounding(candidate.groundingMetadata)) {
+          emit({ type: "grounding", grounding: candidate.groundingMetadata as GroundingMetadata });
+        }
+        const content = candidate.content;
+        if (content?.parts) {
+          for (const part of content.parts) {
+            for (const delta of geminiPartDeltas(part)) {
+              if (delta.type === "thinking") {
+                console.log("[api-client] Received thinking chunk:", (delta.text || "").slice(0, 100));
+              }
+              emit(delta);
+              if (stopRequested) break;
+            }
+            if (stopRequested) break;
+          }
+        }
+        if (stopRequested) break;
+      }
+      if (stopRequested) break;
+
+      // Check for usage metadata (usually in the last chunk)
+      if (data.usageMetadata) {
+        emit({
+          type: "usage",
+          usage: {
+            total_input_tokens: data.usageMetadata.promptTokenCount || 0,
+            total_output_tokens: data.usageMetadata.candidatesTokenCount || 0,
+            total_thought_tokens: data.usageMetadata.thoughtsTokenCount || 0,
+            total_tokens: data.usageMetadata.totalTokenCount || 0,
+            total_tool_use_tokens: 0,
+            total_cached_tokens: data.usageMetadata.cachedContentTokenCount || 0,
+          },
+        });
+      }
+
+      // Check if this is the last chunk (finishReason present)
+      if (candidates.length > 0 && candidates[0].finishReason) {
+        emit({ type: "done" });
+        return;
       }
       if (stopRequested) break;
     }

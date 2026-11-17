@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 该格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，本项目遵循 [语义化版本控制](https://semver.org/spec/v2.0.0.html)。
 
+## [1.8.7] — 2026-11-17
+
+### Added 新增
+
+- `FALLBACK_MODELS` 补齐 Gemini 4 系列对话型号：Gemini 4 Carbon、Gemini 4 Hydrogen，与已收录的 Gemini 4 Argon 构成完整系列，均支持统一的 1M token 上下文窗口。
+  `FALLBACK_MODELS` now covers the full Gemini 4 chat lineup — Gemini 4 Carbon and Gemini 4 Hydrogen alongside the already-listed Gemini 4 Argon — all with the unified 1M-token context window.
+- 新增 `tests/gemini-refusal.test.ts`：覆盖内容拦截的两种形态，并锁定正常截断与畸形响应不误报。
+  Added `tests/gemini-refusal.test.ts` covering both refusal shapes, with normal truncation and malformed payloads asserted as non-refusals.
+
+### Fixed 修复
+
+- 修复模型拒绝回复时界面静默显示空回复的问题：`promptFeedback.blockReason` 及无产出的 `SAFETY` / `RECITATION` / `PROHIBITED_CONTENT` / `OTHER` 终止原因现在会以错误提示展示，不再表现为空白回复。
+  Fixed a silently empty reply when the model refuses: `promptFeedback.blockReason` and content-less `SAFETY` / `RECITATION` / `PROHIBITED_CONTENT` / `OTHER` finish reasons now surface as an error instead of a blank reply.
+- 修复模型回复过快时自动滚动卡顿的问题：连续触发时滚动起始位置从当前实际位置接续，动画连贯。
+  Fixed stuttering auto-scroll when the model replies quickly: consecutive triggers now continue from the actual current position, keeping the animation smooth.
+
 ## [1.8.6] — 2026-11-11
 
 ### Added 新增
@@ -1173,6 +1189,7 @@ AI Studio playground, for learning and research purposes only.
 
   安全政策，含责任披露指引
 
+[1.8.7]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.7
 [1.8.6]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.6
 [1.8.5]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.5
 [1.8.4]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.4

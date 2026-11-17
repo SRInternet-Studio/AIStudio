@@ -193,9 +193,27 @@ export function parseOpenAIModelsResponse(json: unknown): ModelInfo[] {
  */
 export const FALLBACK_MODELS: ModelInfo[] = [
   {
+    id: "gemini-4-carbon",
+    displayName: "Gemini 4 Carbon",
+    description: "Our strongest reasoning model, built for sustained agentic coding, multimodal knowledge work, scientific discovery, and cybersecurity defense.",
+    isNew: true,
+    isPaid: true,
+    category: "Featured",
+    contextWindow: 800_000,
+  },
+  {
     id: "gemini-4-argon",
     displayName: "Gemini 4 Argon",
     description: "Our most capable model, built to solve the hardest problems with depth and precision across real-world software engineering and knowledge work.",
+    isNew: true,
+    isPaid: true,
+    category: "Featured",
+    contextWindow: 800_000,
+  },
+  {
+    id: "gemini-4-hydrogen",
+    displayName: "Gemini 4 Hydrogen",
+    description: "Our most capable Flash-tier model for everyday coding, agentic workflows, and multimodal knowledge work, with a shared 1M context window.",
     isNew: true,
     isPaid: true,
     category: "Featured",

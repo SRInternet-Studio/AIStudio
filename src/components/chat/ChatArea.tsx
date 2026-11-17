@@ -50,6 +50,8 @@ export default function ChatArea({ messages, hasMoreMessages, isLoadingOlder, on
   const scrollRef = useRef<HTMLDivElement>(null);
   const isUserScrolling = useRef(false);
   const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Handle of the running smooth-scroll animation.
+  const scrollRafRef = useRef<number | null>(null);
 
   // Edit state
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
@@ -86,11 +88,49 @@ export default function ChatArea({ messages, hasMoreMessages, isLoadingOlder, on
 
   const isAnyStreaming = isStreaming || isRerunning;
 
-  // Smart auto-scroll: scroll to bottom on new content, but respect user scrolling
+  // Scroll to bottom on new content, but respect user scrolling.
+  // "smooth" is a single rAF animation that re-reads scrollHeight every frame,
+  // so consecutive calls never restart and always continue from scrollTop.
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior });
+    const el = scrollRef.current;
+    if (!el) return;
+
+    if (behavior === "instant") {
+      if (scrollRafRef.current != null) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+      el.scrollTop = el.scrollHeight;
+      return;
     }
+
+    // A running animation keeps following new content on its own.
+    if (scrollRafRef.current != null) return;
+
+    const from = el.scrollTop;
+    const start = performance.now();
+    // Duration grows with distance and is capped.
+    const distance = Math.max(0, el.scrollHeight - el.clientHeight - from);
+    const duration = Math.min(180 + distance * 0.3, 400);
+
+    const step = (now: number) => {
+      const node = scrollRef.current;
+      if (!node) {
+        scrollRafRef.current = null;
+        return;
+      }
+      const target = node.scrollHeight - node.clientHeight;
+      const progress = Math.min((now - start) / duration, 1);
+      // easeOutQuad — decelerating, no bounce.
+      const eased = 1 - (1 - progress) * (1 - progress);
+      node.scrollTop = from + (target - from) * eased;
+      if (progress < 1 && target > node.scrollTop) {
+        scrollRafRef.current = requestAnimationFrame(step);
+      } else {
+        scrollRafRef.current = null;
+      }
+    };
+    scrollRafRef.current = requestAnimationFrame(step);
   }, []);
 
   const isNearBottom = useCallback(() => {
@@ -103,7 +143,12 @@ export default function ChatArea({ messages, hasMoreMessages, isLoadingOlder, on
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    let lastScrollTop = el.scrollTop;
     const handleScroll = () => {
+      // Auto-scroll emits its own scroll events; only upward motion is user intent.
+      const movingUp = el.scrollTop < lastScrollTop;
+      lastScrollTop = el.scrollTop;
+      if (scrollRafRef.current != null && !movingUp) return;
       if (!isNearBottom()) {
         isUserScrolling.current = true;
         if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
@@ -118,6 +163,10 @@ export default function ChatArea({ messages, hasMoreMessages, isLoadingOlder, on
     return () => {
       el.removeEventListener("scroll", handleScroll);
       if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+      if (scrollRafRef.current != null) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
     };
   }, [isNearBottom]);
 
