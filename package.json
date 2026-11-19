@@ -1,6 +1,6 @@
 {
   "name": "AIStudio",
-  "version": "1.8.7",
+  "version": "1.8.7-patch1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -23,21 +23,23 @@
     "@radix-ui/react-switch": "^1.1.2",
     "@radix-ui/react-tooltip": "^1.1.6",
     "@types/sql.js": "^1.4.11",
+    "adm-zip": "0.6.1",
     "better-sqlite3": "^11.7.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
     "lucide-react": "^0.468.0",
     "msedge-tts": "^2.0.7",
-    "next": "16.3.1",
+    "next": "16.4.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^9.0.0",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.0",
+    "sharp": "0.35.5",
     "sql.js": "^1.14.1",
     "tailwind-merge": "^2.6.0",
-    "undici": "^8.9.0",
+    "undici": "8.12.2",
     "uuid": "^11.0.0",
     "zustand": "^5.0.0"
   },
@@ -50,7 +52,7 @@
     "autoprefixer": "^10.4.0",
     "drizzle-kit": "^0.30.0",
     "eslint": "^9.39.2",
-    "eslint-config-next": "16.3.1",
+    "eslint-config-next": "16.4.5",
     "postcss": "^8.4.0",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.7.0"
@@ -61,5 +63,13 @@
     "esbuild@0.19.12": true,
     "unrs-resolver@1.12.2": true,
     "onnxruntime-node@1.24.3": true
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "axios": "1.21.1",
+    "brace-expansion": "5.0.13",
+    "follow-redirects": "1.16.3",
+    "postcss-selector-parser": "6.1.5",
+    "sharp": "0.35.5"
   }
 }

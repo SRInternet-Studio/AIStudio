@@ -3,7 +3,7 @@
 This file provides guidance to agents when working with code in this repository.
 
 ## Stack
-- Next.js 16.3.1 (App Router), React 18, TypeScript, Tailwind, Radix UI, Zustand.
+- Next.js 16.4.5 (App Router), React 18, TypeScript, Tailwind, Radix UI, Zustand.
 - SQLite via `better-sqlite3` + `@libsql/client` + drizzle-orm.
 - Node built-in test runner (`node:test`) with `tests/register.mjs` for TS + `@/` alias.
 

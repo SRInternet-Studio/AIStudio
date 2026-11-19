@@ -22,7 +22,7 @@
 
 ## 🏗️ 项目技术栈速览
 
-- **框架**: Next.js 16 (App Router) + React 18 + TypeScript 5.7
+- **框架**: Next.js 16.4 (App Router) + React 18 + TypeScript 5.7
 - **样式**: Tailwind CSS 3.4 + Radix UI
 - **状态管理**: Zustand 5.0
 - **数据库**: SQLite (via @libsql/client) + Drizzle ORM
@@ -41,4 +41,4 @@
 
 ---
 
-> 本文档由代码分析自动生成，最后更新时间：2026-09-09
+> 本文档由代码分析自动生成，最后更新时间：2026-11-19

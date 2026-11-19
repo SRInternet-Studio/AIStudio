@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 该格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，本项目遵循 [语义化版本控制](https://semver.org/spec/v2.0.0.html)。
 
+## [1.8.7-patch1] — 2026-11-19
+
+### Changed 变更（依赖安全更新）
+
+- `next` 16.3.1 → 16.4.5，`eslint-config-next` 同步升级。`next.config.js` 无需改动：`serverExternalPackages` 与 `experimental.proxyClientMaxBodySize` 在 16.4.5 仍有效，Cache Components 默认不启用。
+  `next` 16.3.1 → 16.4.5 with `eslint-config-next` bumped to match. `next.config.js` is unchanged: `serverExternalPackages` and `experimental.proxyClientMaxBodySize` remain valid in 16.4.5, and Cache Components is still opt-in.
+- `undici` ^8.9.0 → 8.12.2。
+  `undici` ^8.9.0 → 8.12.2.
+- 新增 `overrides` 字段固定传递依赖版本：`sharp` 0.35.5、`adm-zip` 0.6.1、`postcss-selector-parser` 6.1.5、`axios` 1.21.1、`follow-redirects` 1.16.3、`brace-expansion` 5.0.13。前两项同时提升为顶层依赖声明，用于消除 `@huggingface/transformers` 与 `onnxruntime-node` 下的旧版嵌套副本。
+  Added an `overrides` block pinning transitive versions: `sharp` 0.35.5, `adm-zip` 0.6.1, `postcss-selector-parser` 6.1.5, `axios` 1.21.1, `follow-redirects` 1.16.3 and `brace-expansion` 5.0.13. The first two are also declared as top-level dependencies to remove the stale nested copies under `@huggingface/transformers` and `onnxruntime-node`.
+- `sharp` 图像管线已针对 0.35.5 单独验证：libvips 8.18.7，`win32-x64` 平台下 metadata、解码、缩放、webp/avif 输出与灰度转换均正常。`@huggingface/transformers` 仅在图像路径使用 `sharp`，本项目 RAG 只调用 `pipeline("feature-extraction")` 走文本嵌入，不触及该路径。
+  The `sharp` image pipeline was verified against 0.35.5 (libvips 8.18.7): metadata, decode, resize, webp/avif output and greyscale conversion all pass on `win32-x64`. `@huggingface/transformers` uses `sharp` only in its image path, and this project's RAG calls `pipeline("feature-extraction")` for text embeddings, so that path is never exercised.
+
+### Not Addressed 未处理
+
+- `js-yaml` 4.3.1、`shell-quote` 1.10.0、`minimatch` 10.2.6、`zod` 4.4.3 的安全版本均需主版本升级（分别为 5.x、1.11.0、11.x、4.6.6），超出父包声明的兼容区间。四项全部位于 dev / 工具链，项目源码零直接引用，运行时不可达，待后续单独排期处理。
+  The patched versions of `js-yaml` 4.3.1, `shell-quote` 1.10.0, `minimatch` 10.2.6 and `zod` 4.4.3 all require major upgrades (5.x, 1.11.0, 11.x, 4.6.6) beyond what the parent packages declare. All four sit in the dev / toolchain, are never referenced by project source, and are unreachable at runtime; they are deferred to a dedicated upgrade.
+
 ## [1.8.7] — 2026-11-17
 
 ### Added 新增
@@ -1189,6 +1207,7 @@ AI Studio playground, for learning and research purposes only.
 
   安全政策，含责任披露指引
 
+[1.8.7-patch1]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.7-patch1
 [1.8.7]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.7
 [1.8.6]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.6
 [1.8.5]: https://github.com/SRInternet-Studio/AIStudio/releases/tag/v1.8.5

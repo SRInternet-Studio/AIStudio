@@ -50,11 +50,14 @@ next-env.d.ts
 # Python bytecode cache (backup-db.py)
 __pycache__/
 *.pyc
+*.tmp
+.tmp/
 
 # IDE
 .vscode/
 .idea/
 .qoder/
+.roo/
 
 # Test screenshots (browser verification artifacts)
 /*.png

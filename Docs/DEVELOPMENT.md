@@ -117,6 +117,32 @@ if (locked) return locked;
 - **middleware.ts** 仍可用但已被弃用，Next 16 推荐 `proxy.ts`（启动时会
   打印提示）。
 
+## 依赖版本固定
+
+`package.json` 中的 `overrides` 字段用于强制传递依赖的版本——两种场景：
+0.x 版本的 caret 区间无法跨越次版本号（`^0.34.5` 永远解析不到 0.35.x），
+或安全版本是父包尚未声明的主版本升级。当前固定项：
+
+| 包 | 固定版本 | 原因 |
+| :--- | :--- | :--- |
+| `sharp` | 0.35.5 | `@huggingface/transformers` 声明 `^0.34.5`；同时为顶层依赖 |
+| `adm-zip` | 0.6.1 | `onnxruntime-node` 声明 `^0.5.16`；同时为顶层依赖 |
+| `axios` | 1.21.1 | 仅经 `msedge-tts` 引入 |
+| `follow-redirects` | 1.16.3 | 仅经 `axios` 引入 |
+| `brace-expansion` | 5.0.13 | 经 ESLint 工具链引入 |
+| `postcss-selector-parser` | 6.1.5 | 在 `tailwindcss` 与 `postcss-nested` 的区间内 |
+
+修改固定项后执行 `npm install`，并确认嵌套副本已消除：
+
+```bash
+node -e "const l=require('./package-lock.json');console.log(Object.keys(l.packages).filter(k=>k.endsWith('/node_modules/sharp')))"
+```
+
+输出应为空数组。
+
+`sharp` 图像管线是唯一涉及原生行为、需要在升级后重新验证的消费方：
+metadata、解码、缩放、webp/avif 输出与灰度转换都必须照常成功。
+
 ## 数据库迁移
 
 `getDb()`（`src/lib/db.ts`）先创建缺失的表，然后运行表驱动的

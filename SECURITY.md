@@ -57,7 +57,9 @@ defense against anyone with network or filesystem access.
 - **Proxy settings**: if you configure a proxy, ensure you trust it — all LLM
   traffic flows through it.
 - **Dependencies**: run `npm audit` periodically and keep dependencies
-  up to date.
+  up to date. Transitive versions that upstream ranges cannot reach on their
+  own are pinned in the `overrides` block of `package.json`; see the
+  "Dependency Version Pinning" section of `DEVELOPMENT.md`.
 
 ## Data Flow
 

@@ -119,6 +119,31 @@ updates). When touching these areas, respect the new contracts:
 - **middleware.ts** still works but is deprecated in favor of `proxy.ts`
   (Next 16 logs a notice on startup).
 
+## Dependency Version Pinning
+
+`package.json` declares an `overrides` block that forces transitive versions
+which upstream ranges cannot reach on their own — either because a caret range
+on a 0.x version cannot cross a minor boundary (`^0.34.5` never resolves to
+0.35.x), or because the safe version is a major bump the parent does not yet
+declare. Current pins:
+
+| Package | Pinned | Why |
+| ------- | ------ | --- |
+| `sharp` | 0.35.5 | `@huggingface/transformers` declares `^0.34.5`; also a top-level dependency |
+| `adm-zip` | 0.6.1 | `onnxruntime-node` declares `^0.5.16`; also a top-level dependency |
+| `axios` | 1.21.1 | reached only through `msedge-tts` |
+| `follow-redirects` | 1.16.3 | reached only through `axios` |
+| `brace-expansion` | 5.0.13 | reached through the ESLint toolchain |
+| `postcss-selector-parser` | 6.1.5 | within both `tailwindcss` and `postcss-nested` ranges |
+
+After changing a pin, run `npm install` and confirm the nested copy is gone
+(`node -e "const l=require('./package-lock.json');console.log(Object.keys(l.packages).filter(k=>k.endsWith('/node_modules/sharp')))"`
+should print an empty array).
+
+The `sharp` image pipeline is the only consumer with native behaviour worth
+re-verifying after a bump: metadata, decode, resize, webp/avif output and
+greyscale conversion must all still succeed.
+
 ## Database Migrations
 
 `getDb()` (`src/lib/db.ts`) creates missing tables and then runs the
